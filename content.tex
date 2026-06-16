@@ -1,0 +1,192 @@
+% blueprint/src/content.tex
+% Human-readable proof blueprint for the formalization.
+% Compile with leanblueprint or read as plain LaTeX.
+
+\documentclass{article}
+\usepackage{hyperref}
+\usepackage{amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Blueprint: Topological Symplectic Manifolds and Bi-Lipschitz Structures}
+\author{Formalization of Cristofaro-Gardiner \& Zhang (arXiv:2603.07731)}
+\date{}
+
+\begin{document}
+\maketitle
+
+%% -----------------------------------------------------------------------
+%% DEPENDENCY GRAPH (described textually; use leanblueprint for SVG)
+%%
+%%  IsBiLipschitz
+%%       │
+%%  IsC0LimitOfBiLip ──── IsGloballyC0LimitOfBiLip
+%%       │                          │
+%%  Lemma 2.1, 2.2, 2.3, 2.4      │
+%%       │                          │
+%%  Sullivan Thm 3.4 ──────── Prop 4.2
+%%       │                          │
+%%  IsUniversalBiLipIsotopy ────────┤
+%%                                  │
+%%                            Theorem 4.3  (local ⟹ global on compact)
+%%                                  │
+%%                            Prop 3.1  (smoothing)
+%%                                 / \
+%%                         Thm 3.2   Thm 3.3
+%%                             \       /
+%%                           Theorem 1.1
+%%                              /     \
+%%                       Cor 1.2     Cor 1.3
+%%                    (+ DS axiom)  (+ DS axiom)
+%% -----------------------------------------------------------------------
+
+\section{Definitions}
+
+\begin{definition}[Bi-Lipschitz embedding]
+  \label{def:bilip}
+  \lean{IsBiLipschitz}
+  An open embedding $f : U \to \mathbb{R}^n$ with constant $K \geq 1$
+  satisfying $\|x-y\|/K \leq \|f(x)-f(y)\| \leq K\|x-y\|$.
+\end{definition}
+
+\begin{definition}[$\tilde{C}$ embedding (C0-limit of bi-Lipschitz)]
+  \label{def:c0limit}
+  \lean{IsC0LimitOfBiLip}
+  $f$ is a $C^0$-limit of bi-Lipschitz embeddings on $U$.
+\end{definition}
+
+\begin{definition}[Globally $\tilde{C}$ embedding]
+  \label{def:globallyC}
+  \lean{IsGloballyC0LimitOfBiLip}
+  \uses{def:c0limit}
+  $f : U \to \mathbb{R}^n$ is globally $\tilde{C}$ if it is the
+  $C^0$-limit of a \emph{single} sequence of bi-Lipschitz embeddings of $U$.
+\end{definition}
+
+\begin{definition}[Universal $\tilde{C}$ isotopy]
+  \label{def:universalIsotopy}
+  \lean{IsUniversalBiLipIsotopy}
+  \uses{def:globallyC}
+  A compactly supported isotopy $F : U \times I \to \mathbb{R}^n$ such that
+  $F(-,t) \circ F(-,0)^{-1}$ is globally $\tilde{C}$ for all $t$.
+  (Definition 4.1 of the paper.)
+\end{definition}
+
+\begin{definition}[Topological bi-Lipschitz atlas]
+  \label{def:topBiLip}
+  \lean{TopBiLipAtlas}
+  \uses{def:c0limit}
+  An atlas on $M$ whose transition maps are locally $\tilde{C}$.
+\end{definition}
+
+\section{Preliminaries (§2)}
+
+\begin{lemma}[Lemma 2.1]
+  \label{lem:localToGlobal}
+  \lean{locally_biLip_of_compactlyContained}
+  Locally bi-Lipschitz implies bi-Lipschitz on compactly contained subsets.
+\end{lemma}
+
+\begin{lemma}[Lemma 2.2]
+  \label{lem:inverses}
+  \lean{c0LimitBiLip_inverse}
+  \uses{lem:localToGlobal}
+  Inverses of $\tilde{C}$ embeddings are $\tilde{C}$.
+\end{lemma}
+
+\begin{lemma}[Lemma 2.3]
+  \label{lem:convInverses}
+  \lean{uniform_conv_inverses}
+  $C^0$-convergence of inverses on compactly contained subsets.
+\end{lemma}
+
+\begin{lemma}[Lemma 2.4]
+  \label{lem:pseudogroup}
+  \lean{c0LimitBiLip_inv_pseudogroup}
+  \uses{lem:convInverses}
+  $\tilde{C}$ embeddings form a pseudogroup.
+\end{lemma}
+
+\section{Smoothing (§3--4)}
+
+\begin{theorem}[Sullivan local contractibility, Theorem 3.4]
+  \label{thm:sullivanLC}
+  \lean{sullivan_local_contractibility}
+  \uses{def:universalIsotopy}
+  For $A' \Subset A$, $B' \Subset B$ in $U$, there exists $\delta > 0$ such
+  that any $\tilde{C}$ embedding $f$ with $f|_B$ already $C$ and $\|f|_A - \mathrm{id}\| < \delta$
+  can be isotoped to the identity on $A'$ via a universal $\tilde{C}$ isotopy.
+\end{theorem}
+
+\begin{proposition}[Proposition 4.2]
+  \label{prop:localSmoothing}
+  \lean{local_smoothing_step}
+  \uses{thm:sullivanLC, def:globallyC, def:universalIsotopy}
+  If $f|_B$ is $\tilde{C}$ and $f|_A$ is globally $\tilde{C}$, there is a
+  universal $\tilde{C}$ $\varepsilon$-isotopy smoothing $f$ to a $\tilde{C}$
+  embedding on $A' \cup B'$.
+\end{proposition}
+
+\begin{theorem}[Theorem 4.3]
+  \label{thm:localImpliesGlobal}
+  \lean{locally_implies_globally_on_compact}
+  \uses{prop:localSmoothing, def:globallyC}
+  If $f : U \to \mathbb{R}^n$ is locally $\tilde{C}$ and $V \Subset U$,
+  then $f$ is globally $\tilde{C}$ on $V$.
+\end{theorem}
+
+\begin{proposition}[Proposition 3.1 — Smoothing proposition]
+  \label{prop:smoothing}
+  \lean{smoothing_proposition}
+  \uses{thm:localImpliesGlobal, prop:localSmoothing}
+  If $f$ is a $\tilde{C}$ embedding and $f|_B$ is $\tilde{C}$,
+  then for every $\varepsilon > 0$ there is an $\varepsilon$-isotopy
+  (through $\tilde{C}$ embeddings, supported in $A$) smoothing $f$
+  to a $\tilde{C}$ embedding on $A' \cup B'$.
+\end{proposition}
+
+\section{Main Theorems (§1, §3)}
+
+\begin{theorem}[Theorem 3.2 — Existence of $\tilde{C}$ atlas]
+  \label{thm:existence}
+  \lean{existence_of_biLip_atlas}
+  \uses{prop:smoothing}
+  Every $\tilde{C}$ manifold admits a chart with $\tilde{C}$ transition maps.
+\end{theorem}
+
+\begin{theorem}[Theorem 3.3 — Canonical uniqueness]
+  \label{thm:canonical}
+  \lean{canonical_bilip_structure}
+  \uses{prop:smoothing}
+  A $\tilde{C}$ homeomorphism between $\tilde{C}$ manifolds is isotopic
+  (through $\tilde{C}$ homeomorphisms) to a bi-Lipschitz homeomorphism.
+\end{theorem}
+
+\begin{theorem}[Theorem 1.1 — Main theorem]
+  \label{thm:main}
+  \lean{main_theorem_biLip_structure}
+  \uses{thm:existence, thm:canonical}
+  Every topological bi-Lipschitz 4-manifold has a canonically associated
+  bi-Lipschitz structure.
+\end{theorem}
+
+\begin{corollary}[Corollary 1.2 — Non-existence]
+  \label{cor:nonexistence}
+  \lean{nonexistence_top_symplectic}
+  \uses{thm:main}
+  There exist closed topological 4-manifolds with no topological symplectic
+  structure. (Uses Donaldson--Sullivan obstruction, axiomatized.)
+\end{corollary}
+
+\begin{corollary}[Corollary 1.3 — Non-uniqueness]
+  \label{cor:nonuniqueness}
+  \lean{nonuniqueness_top_symplectic}
+  \uses{thm:canonical}
+  There exist homeomorphic topological symplectic 4-manifolds that are not
+  symplectically homeomorphic. (Uses Donaldson--Sullivan, axiomatized.)
+\end{corollary}
+
+\end{document}

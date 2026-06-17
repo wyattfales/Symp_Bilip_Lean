@@ -11,6 +11,8 @@
     • Lemma 2.4 : C̃ embeddings form a pseudogroup
 -/
 
+
+
 import SympBilip.Defs
 import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Topology.MetricSpace.Basic
